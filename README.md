@@ -1,75 +1,82 @@
 # PyMacLauncher
 
-**PyMacLauncher** — это легкое нативное приложение-лаунчер для macOS, написанное на Swift. Оно разработано специально для бесшовного и тихого запуска Python-скриптов (`.py` и `.pyw`) без открытия Терминала, консолей или лишних окон настроек.
+**PyMacLauncher** is a lightweight, native macOS launcher application written in Swift. It is specifically designed to run Python scripts (`.py` and `.pyw`) silently, without opening any Terminal windows, consoles, or settings dialogs.
 
 ---
 
-## 🎯 Основная цель
+## 🎯 Main Goal
 
-Запуск Python-скрипта по двойному клику в macOS должен происходить так же незаметно, как запуск любого другого нативного приложения.
-Если скрипт отрабатывает успешно, на экране не появляется никаких лишних интерфейсов. Если же происходит ошибка выполнения (например, падение с исключением), приложение показывает красивое нативное диалоговое окно macOS со стеком вызовов (из `stderr`), облегчая отладку.
+Running a Python script by double-clicking it in macOS should be as seamless as running any other native application.
+If a script executes successfully, no unnecessary UI appears. If an execution error occurs (e.g., a crash with an exception), the application displays a native macOS dialog window with the traceback (from `stderr`), making debugging easy.
 
 ---
 
-## ✨ Особенности
+## ✨ Features
 
-*   **Абсолютная невидимость:** Приложение работает как фоновый агент (`LSUIElement`). У него нет иконки в Dock, строки меню или окон настроек.
-*   **Умный парсинг Shebang:** Лаунчер автоматически считывает первую строку скрипта (Shebang) вида `#!/usr/bin/env python3` или `#!/usr/local/bin/python` для выбора правильной версии Python.
-*   **Умный фоллбек:** Если Shebang отсутствует или указывает на несуществующий путь, лаунчер проверит стандартные пути установки Python (Homebrew, официальный дистрибутив python.org, системный Python):
+*   **Completely Invisible:** The app runs as a background agent (`LSUIElement`). It has no Dock icon, menu bar, or configuration windows.
+*   **Smart Shebang Parsing:** The launcher automatically reads the first line of the script (Shebang) like `#!/usr/bin/env python3` or `#!/usr/local/bin/python` to select the correct Python version.
+*   **Smart Fallback:** If a Shebang is missing or points to a non-existent path, the launcher checks standard Python installation paths (Homebrew, python.org installer, system Python):
     *   `/opt/homebrew/bin/python3` (Apple Silicon Homebrew)
     *   `/usr/local/bin/python3` (Intel Homebrew / python.org)
-    *   `/usr/bin/python3` (системный)
+    *   `/usr/bin/python3` (System Python)
     *   `/opt/homebrew/bin/python`
     *   `/usr/local/bin/python`
     *   `/usr/bin/python`
-*   **Нативная обработка ошибок:** При возникновении ошибок или падении скрипта (ненулевой код возврата) выводится окно `NSAlert` с текстом ошибки из `stderr`. Окно выводится поверх всех остальных, привлекая внимание.
-*   **Многозадачность:** Поддерживает одновременный запуск нескольких скриптов.
-*   **Умный жизненный цикл:** Лаунчер автоматически завершает свою работу, когда все запущенные им скрипты завершили выполнение. Он не висит в памяти и не тратит ресурсы процессора.
+*   **Native Error Handling:** If any error occurs or the script exits with a non-zero status code, an `NSAlert` dialog is shown with the `stderr` traceback. This window is floated on top of other windows to grab attention.
+*   **Multitasking:** Supports running multiple scripts simultaneously.
+*   **Smart Lifecycle:** The launcher automatically terminates when all the scripts it started have finished executing. It doesn't consume memory or CPU resources in the background.
+*   **Localization:** Automatically detects system language and shows setup instructions/error alerts in English or Russian.
 
 ---
 
-## 🚀 Установка
+## 🚀 Installation
 
-Установка выполняется одной командой. Откройте Терминал в папке проекта и запустите:
+Installation can be done with a single command. Open Terminal in the project directory and run:
 
 ```bash
 ./install.sh
 ```
 
-### Что делает скрипт установки:
-1. Компилирует исходный код `src/Main.swift` в нативный исполняемый файл с оптимизацией `-O`.
-2. Создает бандл приложения `PyMacLauncher.app` в вашей локальной директории приложений (`~/Applications/`). Это безопасно и не требует прав администратора (`sudo`).
-3. Регистрирует приложение в базе данных macOS Launch Services через утилиту `lsregister`, чтобы Finder сразу же узнал о новом обработчике файлов.
+### What the installer does:
+1. Compiles the Swift source code `src/Main.swift` into a native optimized executable using `-O`.
+2. Creates the `PyMacLauncher.app` application bundle in your local Applications folder (`~/Applications/`). This is safe and does not require administrator privileges (`sudo`).
+3. Registers the application in the macOS Launch Services database using the `lsregister` utility so that Finder instantly recognizes the new file handler.
 
 ---
 
-## ⚙️ Настройка ассоциаций файлов в macOS Finder
+## ⚙️ Setting Up File Associations in macOS Finder
 
-Чтобы файлы `.py` и `.pyw` открывались в PyMacLauncher по умолчанию при двойном клике:
+To make `.py` and `.pyw` files open with PyMacLauncher by default on double-click:
 
-1. Откройте **Finder** и найдите любой файл с расширением `.py`.
-2. Нажмите сочетание клавиш **Cmd + I** (или кликните правой кнопкой мыши и выберите **Свойства** / **Get Info**).
-3. Найдите раздел **«Открыть в приложении»** (Open with).
-4. В выпадающем списке выберите **PyMacLauncher.app**.
-    *(Если приложения нет в списке, выберите пункт «Другое...», перейдите в папку `Applications` в вашей домашней директории и выберите PyMacLauncher)*.
-5. Нажмите кнопку **«Настроить все...»** (Change All) ниже выпадающего списка.
-6. macOS попросит подтвердить выбор — нажмите **Продолжить** (Continue).
-7. **Повторите эти шаги для файлов `.pyw`** (если они используются).
-
----
-
-## 🛠 Разработка и структура проекта
-
-*   `src/Main.swift` — основной код приложения на Swift. Обрабатывает жизненный цикл, считывает shebang, запускает процессы, перехватывает вывод и выводит ошибки.
-*   `src/Info.plist` — конфигурационный файл приложения, описывающий его тип (фоновый агент), поддерживаемые типы файлов (`public.python-script` и `public.python-windowed-script`).
-*   `install.sh` — скрипт автоматической сборки и установки.
+1. Open **Finder** and locate any file with a `.py` extension.
+2. Press **Cmd + I** (or right-click and choose **Get Info**).
+3. Find the **"Open with"** section.
+4. Select **PyMacLauncher** from the dropdown menu.
+    *(If the app is not in the list, choose "Other...", go to the `Applications` folder in your home directory `~/Applications`, and select PyMacLauncher.app)*.
+5. Click the **"Change All..."** button below the dropdown.
+6. macOS will ask you to confirm your selection — click **Continue**.
+7. **Repeat these steps for `.pyw` files** (if you use them).
 
 ---
 
-## 📝 Пример работы shebang-строк
+## 🛠 Development & Project Structure
 
-PyMacLauncher парсит первую строку вашего скрипта. Вы можете указывать виртуальные окружения или конкретные версии Python:
+*   `src/Main.swift` — Core Swift application code. Handles application lifecycle, parses shebangs, runs processes, redirects outputs, and shows alerts.
+*   `src/Info.plist` — Configuration file describing the app's type (background agent) and registered file associations (`public.python-script` and `public.python-windowed-script`).
+*   `install.sh` — Automatic build and installation script.
 
-*   `#!/opt/homebrew/bin/python3` — жестко использовать конкретный Python из Homebrew.
-*   `#!/usr/bin/env python3` — искать `python3` в стандартных путях (Homebrew, системные папки).
-*   `#!/Users/username/project/venv/bin/python` — запустить скрипт внутри конкретного виртуального окружения (`venv`) вашего проекта!
+---
+
+## 📝 Shebang Examples
+
+PyMacLauncher parses the very first line of your script. You can specify virtual environments or specific Python versions:
+
+*   `#!/opt/homebrew/bin/python3` — Force Homebrew's python3.
+*   `#!/usr/bin/env python3` — Look for `python3` in standard system paths.
+*   `#!/Users/username/project/venv/bin/python` — Run the script inside a specific virtual environment (`venv`) of your project!
+
+---
+
+## 🇷🇺 Russian Documentation / Русская документация
+
+Русская версия документации доступна в файле [README_RU.md](README_RU.md).
